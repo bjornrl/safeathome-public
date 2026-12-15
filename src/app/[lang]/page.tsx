@@ -5,7 +5,7 @@ import Nav from "@/components/Nav";
 import People from "@/components/People";
 import { Button, Card } from "@/components/ui";
 import { clay, space, typography } from "@/lib/design-tokens";
-import { isLocale, withLocale } from "@/lib/i18n/config";
+import { isLocale, withLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionary";
 import { getTaxonomy } from "@/lib/i18n/taxonomy";
 
@@ -71,11 +71,16 @@ type PartnerRoleKey = keyof Dictionary["home"]["partnerRoles"];
 
 // Names, addresses, logos and institutions are proper nouns and stay as they
 // are; only roles and job titles are translated.
+//
+// A contact's title is either a key into the dictionaries' partnerTitles, or a
+// custom title written directly here, one text per language:
+//   title: { no: "Seniorrådgiver", en: "Senior adviser" }
+type PartnerTitle = PartnerTitleKey | Record<Locale, string>;
 const PARTNERS: {
   name: string;
   role: PartnerRoleKey;
   logo?: string;
-  contacts?: { name: string; title: PartnerTitleKey; email: string }[];
+  contacts?: { name: string; title: PartnerTitle; email: string }[];
 }[] = [
     {
       name: "OsloMet",
@@ -120,12 +125,11 @@ const PARTNERS: {
       role: "field",
       logo: "/images/collaborator_logos/Oslo-logo-sort-RGB.png",
       contacts: [
-        { name: "Bodil Johansen Ananiassen", title: "municipalPartner", email: "bodil.ananiassen@bsn.oslo.kommune.no" },
-        { name: "Gudrun Barlund Broback", title: "municipalPartner", email: "gudrunbarlund.broback@bsn.oslo.kommune.no" },
-        { name: "Lillian Rognstad", title: "municipalPartner", email: "lillian.rognstad@bsn.oslo.kommune.no" },
-        { name: "Linda Mari Tahir", title: "municipalPartner", email: "linda.mari.tahir@bsn.oslo.kommune.no" },
-        { name: "Ninni Marie Staff Ingjær Handal", title: "municipalPartner", email: "ninni.handal@bsn.oslo.kommune.no" },
-        { name: "Dijana Vesovic", title: "municipalPartner", email: "dijana.vesovic@bsn.oslo.kommune.no" },
+        { name: "Ninni Marie Staff Ingjær Handal", title: { no: "Velferdsteknologikoordinator og lokal prosjektleder for Safe@home ", en: "Technology coordinator and local project lead for Safe@home" }, email: "ninni.handal@bsn.oslo.kommune.no" },
+        { name: "Linda Mari Tahir", title: { no: "Avdelingssjef", en: "Department head" }, email: "linda.mari.tahir@bsn.oslo.kommune.no" },
+        { name: "Dijana Vesovic", title: { no: "Spesialkonsulent II", en: "Specialist II" }, email: "dijana.vesovic@bsn.oslo.kommune.no" },
+        { name: "Gudrun Barlund Broback", title: { no: "Seniorveileder", en: "Senior advisor" }, email: "gudrunbarlund.broback@bsn.oslo.kommune.no" },
+        { name: "Bodil Johansen Ananiassen", title: { no: "Fagkonsulent", en: "Subject advisor" }, email: "bodil.ananiassen@bsn.oslo.kommune.no" },
       ],
     },
     {
@@ -606,7 +610,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                               lineHeight: 1.4,
                             }}
                           >
-                            {t.home.partnerTitles[c.title]}
+                            {typeof c.title === "string" ? t.home.partnerTitles[c.title] : c.title[lang]}
                           </p>
                           <a
                             href={`mailto:${c.email}`}

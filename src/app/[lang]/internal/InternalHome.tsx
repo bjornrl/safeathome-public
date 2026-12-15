@@ -452,7 +452,7 @@ function ProfilePhoto({ src, name, size }: { src: string; name: string; size: nu
       alt={name}
       onError={() => setErrored(true)}
       style={{
-        width: size,
+        width: size,  
         height: size,
         borderRadius: "50%",
         objectFit: "cover",
